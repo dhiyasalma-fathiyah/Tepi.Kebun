@@ -13,6 +13,14 @@ return [
     'whatsapp' => env('WHATSAPP_NUMBER', '6281234567890'),
 
     /*
+    | Info kontak & operasional (tampil di header/footer). Ganti lewat .env.
+    */
+    'phone' => env('CONTACT_PHONE', '+62 812-3456-7890'),
+    'address' => env('CONTACT_ADDRESS', 'Jl. Kebun Raya No. 12, Lembang, Bandung Barat, Jawa Barat'),
+    'hours' => env('CONTACT_HOURS', 'Senin - Sabtu, 07.00 - 17.00 WIB'),
+    'instagram' => env('CONTACT_INSTAGRAM', 'tepikebun'),
+
+    /*
     | Informasi rekening untuk pembayaran transfer bank.
     */
     'bank' => [

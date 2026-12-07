@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
@@ -56,19 +54,27 @@ class OrderController extends Controller
             return back()->with('error', 'Pesanan yang sudah dibatalkan tidak dapat diubah.');
         }
 
-        DB::transaction(function () use ($order, $data) {
-            // Pembatalan mengembalikan stok produk.
-            if ($data['status'] === 'cancelled') {
-                $order->load('items')->items
-                    ->filter(fn ($item) => $item->product_id)
-                    ->each(fn ($item) => Product::withTrashed()->whereKey($item->product_id)
-                        ->increment('stock', $item->quantity));
-            }
-
+        if ($data['status'] === 'cancelled') {
+            $order->cancelAndRestock(); // stok dikembalikan
+        } else {
             $order->update(['status' => $data['status']]);
-        });
+        }
 
         return back()->with('success', 'Status pesanan diperbarui menjadi "'.$order->status_label.'".');
+    }
+
+    /** Verifikasi bukti pembayaran: tandai lunas atau tolak bukti. */
+    public function payment(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate(['action' => ['required', Rule::in(['paid', 'reject', 'unpaid'])]]);
+
+        match ($data['action']) {
+            'paid' => $order->update(['payment_status' => 'paid', 'paid_at' => now()]),
+            'reject' => $order->update(['payment_status' => 'rejected', 'paid_at' => null]),
+            'unpaid' => $order->update(['payment_status' => 'unpaid', 'paid_at' => null]),
+        };
+
+        return back()->with('success', 'Status pembayaran diperbarui: '.$order->payment_status_label.'.');
     }
 
     public function destroy(Order $order): RedirectResponse

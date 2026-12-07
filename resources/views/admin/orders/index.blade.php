@@ -23,7 +23,7 @@
 <div class="tk-panel p-0">
     <div class="table-responsive">
         <table class="table table-hover mb-0">
-            <thead><tr><th>Kode</th><th>Pembeli</th><th>Tanggal</th><th class="text-center">Item</th><th class="text-end">Total</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+            <thead><tr><th>Kode</th><th>Pembeli</th><th>Tanggal</th><th class="text-center">Item</th><th class="text-end">Total</th><th>Bayar</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
             <tbody>
             @forelse ($orders as $order)
                 <tr>
@@ -32,6 +32,7 @@
                     <td class="small">{{ $order->created_at->format('d M Y H:i') }}</td>
                     <td class="text-center">{{ $order->items_count }}</td>
                     <td class="text-end">@rupiah($order->total_amount)</td>
+                    <td><span class="badge text-bg-{{ $order->payment_status_color }}">{{ $order->payment_status_label }}</span></td>
                     <td><span class="badge text-bg-{{ $order->status_color }}">{{ $order->status_label }}</span></td>
                     <td class="text-end text-nowrap">
                         @if ($trashed)

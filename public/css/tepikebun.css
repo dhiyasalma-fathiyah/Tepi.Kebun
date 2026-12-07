@@ -27,7 +27,7 @@ html { scroll-behavior: smooth; }
 body {
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     color: var(--ink);
-    background: var(--green-50);
+    background: #fff;
 }
 h1, h2, h3, h4, .tk-display { font-family: 'Fraunces', Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
 a { color: var(--green-600); }
@@ -151,8 +151,8 @@ a { color: var(--green-600); }
 .tk-footer h6 { color: #fff; font-weight: 800; }
 
 /* ---------- Tim ---------- */
-.tk-avatar { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 1rem; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--green-600), var(--orange)); overflow: hidden; }
-.tk-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.tk-avatar { position: relative; width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 1rem; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--green-600), var(--orange)); overflow: hidden; }
+.tk-avatar img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 
 /* ==========================================================
    ADMIN
@@ -186,3 +186,77 @@ a { color: var(--green-600); }
 @media (max-width: 991px) { .tk-sidebar { display: none; } .tk-admin-content { padding: 1rem; } }
 .offcanvas.tk-sidebar { width: 260px; }
 @media (max-width: 575px) { .tk-hero { padding: 2rem 1.3rem; border-radius: 20px; } .tk-steps .tk-step { font-size: .7rem; } }
+
+
+/* ==========================================================
+   v2 — tampilan profesional (utility bar, hero, section, wizard)
+   ========================================================== */
+body { background: #fff; }
+main { min-height: 60vh; }
+
+/* Utility bar */
+.tk-utility { background: var(--green-950); color: rgba(255,255,255,.8); font-size: .8rem; padding: .45rem 0; }
+.tk-utility a { color: rgba(255,255,255,.8); text-decoration: none; }
+.tk-utility a:hover { color: #fff; }
+.tk-utility i { color: var(--orange); margin-right: .25rem; }
+
+/* Navbar */
+.tk-navbar { padding: .55rem 0; }
+.tk-navbar .nav-link { font-size: .9rem; letter-spacing: .01em; }
+.tk-userchip { position: relative; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--green-600), var(--orange)); color: #fff; display: inline-grid; place-items: center; font-size: .8rem; font-weight: 800; overflow: hidden; flex: none; }
+.tk-userchip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dropdown-item { font-weight: 600; font-size: .9rem; }
+.tk-btn-light { background: #fff; color: var(--green-800); font-weight: 700; border-radius: 12px; padding: .6rem 1.2rem; border: 2px solid #fff; }
+.tk-btn-light:hover { background: transparent; color: #fff; }
+
+/* Hero penuh lebar */
+.tk-hero-full { background: radial-gradient(circle at 85% 15%, rgba(247,147,30,.35), transparent 45%), linear-gradient(135deg, var(--green-950), var(--green-700)); color: #fff; padding: 5rem 0 4.5rem; }
+.tk-hero-full h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.1; }
+.tk-hero-full .lead { color: rgba(255,255,255,.85); max-width: 36rem; }
+.tk-eyebrow { display: inline-block; text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; font-weight: 800; color: var(--banana); margin-bottom: .8rem; }
+.tk-eyebrow.dark { color: var(--orange-dark); margin-bottom: .3rem; }
+.tk-statband { background: var(--green-900); color: #fff; padding: 1.4rem 0; }
+.tk-statband .n { font-family: 'Fraunces', serif; font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.tk-statband .l { font-size: .82rem; opacity: .75; font-weight: 600; }
+
+/* Section */
+.tk-section { padding: 4rem 0; }
+.tk-section-alt { background: var(--green-50); }
+.tk-howto { text-align: center; padding: 1rem; }
+.tk-howto .n { width: 54px; height: 54px; border-radius: 50%; background: var(--green-600); color: #fff; font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; display: grid; place-items: center; margin: 0 auto .8rem; box-shadow: 0 0 0 6px var(--green-100); }
+.tk-cta { background: linear-gradient(135deg, var(--green-800), var(--green-600)); color: #fff; padding: 4rem 0; }
+.tk-page-head { margin-bottom: 1.4rem; }
+
+/* Footer */
+.tk-social { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.1); margin-right: .4rem; }
+.tk-social:hover { background: var(--orange); text-decoration: none !important; }
+.tk-footer i { color: var(--orange); margin-right: .3rem; }
+.tk-footer ul li { margin-bottom: .35rem; }
+
+/* Halaman inner butuh latar lembut */
+.tk-form-card, .tk-feature, .tk-card, .tk-stat, .tk-panel { box-shadow: 0 2px 14px rgba(13,59,37,.06); }
+
+/* Wizard form pemesanan */
+.tk-stepper { list-style: none; display: flex; gap: .5rem; padding: 0; margin: 0 0 1.5rem; }
+.tk-stepper li { flex: 1; display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 14px; background: var(--green-50); border: 1px solid var(--line); color: var(--muted); font-weight: 700; font-size: .9rem; cursor: default; }
+.tk-stepper .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--line); font-weight: 800; flex: none; }
+.tk-stepper li.active { background: #fff; border-color: var(--green-600); color: var(--green-800); box-shadow: var(--shadow); }
+.tk-stepper li.active .num { background: var(--green-600); border-color: var(--green-600); color: #fff; }
+.tk-stepper li.done { color: var(--green-700); cursor: pointer; }
+.tk-stepper li.done .num { background: var(--green-100); border-color: var(--green-500); color: var(--green-700); }
+@media (max-width: 575px) { .tk-stepper .lbl { display: none; } .tk-stepper li { justify-content: center; } }
+.tk-bank { background: var(--green-50); border: 1px dashed var(--green-500); border-radius: 14px; padding: .9rem 1rem; }
+.tk-wiz-step[hidden] { display: none !important; }
+
+/* Akun customer */
+.tk-account-nav { display: flex; flex-direction: column; gap: .25rem; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: .6rem; }
+.tk-account-nav a { display: flex; gap: .7rem; align-items: center; padding: .65rem .85rem; border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: .92rem; }
+.tk-account-nav a:hover { background: var(--green-100); }
+.tk-account-nav a.active { background: var(--green-600); color: #fff; }
+.tk-proof { max-width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid var(--line); object-fit: contain; background: #fff; }
+
+/* Auth */
+.tk-auth-points li { display: flex; gap: .6rem; margin-bottom: .6rem; font-weight: 600; }
+.tk-auth-points i { color: var(--banana); }
+.tk-demo { background: var(--green-50); border: 1px dashed var(--green-500); border-radius: 12px; padding: .8rem 1rem; font-size: .82rem; }
+.tk-demo code { color: var(--green-800); }

@@ -25,12 +25,12 @@ class AdminAccessTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get('/admin/customers')->assertForbidden();
     }
 
     public function test_admin_can_login_and_view_dashboard(): void
     {
-        $admin = User::factory()->create(['email' => 'boss@example.com', 'password' => 'secret123']);
-        $admin->forceFill(['is_admin' => true])->save();
+        User::factory()->admin()->create(['email' => 'boss@example.com', 'password' => 'secret123']);
 
         $this->post('/login', ['email' => 'boss@example.com', 'password' => 'secret123'])
             ->assertRedirect(route('admin.dashboard'));
@@ -41,8 +41,7 @@ class AdminAccessTest extends TestCase
     public function test_admin_can_create_product_with_photo_and_soft_delete_it(): void
     {
         Storage::fake('public');
-        $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin = User::factory()->admin()->create();
         $category = Category::create(['name' => 'Tropis', 'slug' => 'tropis', 'icon' => '🍍']);
 
         $this->actingAs($admin)->post('/admin/products', [
@@ -66,8 +65,7 @@ class AdminAccessTest extends TestCase
 
     public function test_product_photo_must_be_a_valid_image(): void
     {
-        $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->post('/admin/products', [
             'image' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),

@@ -30,7 +30,9 @@
             <div class="col-4"><div class="tk-feature p-3 text-center"><div class="text-muted small">Stok</div><div class="fw-bold {{ $product->stock <= 30 ? 'text-danger' : '' }}">{{ $product->stock }} box</div></div></div>
         </div>
 
-        @if ($product->stock > 0)
+        @if (auth()->user()?->isAdmin())
+            <a href="{{ route('admin.products.edit', $product) }}" class="btn tk-btn-green btn-lg"><i class="bi bi-pencil-square"></i> Edit di Admin</a>
+        @elseif ($product->stock > 0)
             <a href="{{ route('orders.create', ['produk' => $product->id]) }}" class="btn tk-btn-orange btn-lg"><i class="bi bi-bag-check"></i> Pesan Produk Ini</a>
         @else
             <button class="btn btn-secondary btn-lg" disabled>Stok habis</button>

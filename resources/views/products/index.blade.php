@@ -8,7 +8,9 @@
         <h2 class="tk-title mb-0">Katalog Buah</h2>
         <div class="tk-title-underline"></div>
     </div>
-    <a href="{{ route('orders.create') }}" class="btn tk-btn-orange mb-3"><i class="bi bi-bag-check"></i> Form Pemesanan</a>
+    @unless (auth()->user()?->isAdmin())
+        <a href="{{ route('orders.create') }}" class="btn tk-btn-orange mb-3"><i class="bi bi-bag-check"></i> Form Pemesanan</a>
+    @endunless
 </div>
 
 {{-- Filter --}}

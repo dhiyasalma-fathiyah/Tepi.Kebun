@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Contact;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -39,6 +40,8 @@ class OrderAndContactTest extends TestCase
             'address' => 'Jl. Merdeka No. 1, Bandung',
             'city' => 'Bandung',
             'postal_code' => '40111',
+            'delivery_date' => now()->addDays(2)->toDateString(),
+            'terms' => '1',
             'payment_method' => 'transfer',
             'items' => [$product->id => $qty],
         ];
@@ -48,24 +51,29 @@ class OrderAndContactTest extends TestCase
     {
         $product = $this->product(10);
 
-        $response = $this->post('/pesan', $this->orderPayload($product, 3));
+        $customer = User::factory()->create();
+
+        $response = $this->actingAs($customer)->post('/pesan', $this->orderPayload($product, 3));
 
         $order = Order::first();
-        $response->assertRedirect(route('orders.show', $order));
+        $this->assertSame($customer->id, $order->user_id);
+        $response->assertRedirect(route('account.orders.show', $order));
         $this->assertEquals(300000, $order->total_amount);
         $this->assertSame(1, $order->items()->count());
         $this->assertSame(7, $product->fresh()->stock);
-        $this->get(route('orders.show', $order))->assertOk()->assertSee($order->order_code);
+        $this->actingAs($customer)->get(route('account.orders.show', $order))->assertOk()->assertSee($order->order_code);
     }
 
     public function test_order_requires_valid_data_and_enough_stock(): void
     {
         $product = $this->product(2);
 
-        $this->post('/pesan', ['items' => [$product->id => 0]])
-            ->assertSessionHasErrors(['customer_name', 'phone', 'address', 'city', 'postal_code', 'payment_method']);
+        $customer = User::factory()->create();
 
-        $this->post('/pesan', $this->orderPayload($product, 5))->assertSessionHasErrors('items');
+        $this->actingAs($customer)->post('/pesan', ['items' => [$product->id => 0]])
+            ->assertSessionHasErrors(['customer_name', 'phone', 'address', 'city', 'postal_code', 'delivery_date', 'terms', 'payment_method']);
+
+        $this->actingAs($customer)->post('/pesan', $this->orderPayload($product, 5))->assertSessionHasErrors('items');
         $this->assertSame(0, Order::count());
     }
 

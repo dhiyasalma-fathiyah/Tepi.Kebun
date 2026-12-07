@@ -12,6 +12,10 @@
         <i class="bi bi-receipt"></i> Pesanan
         @if ($pendingOrders) <span class="badge bg-warning text-dark">{{ $pendingOrders }}</span> @endif
     </a>
+    <a class="tk-side-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}">
+        <i class="bi bi-person-lines-fill"></i> Pelanggan
+        @if ($waitingPayments) <span class="badge bg-info text-dark" title="Bukti bayar menunggu verifikasi">{{ $waitingPayments }}</span> @endif
+    </a>
     <a class="tk-side-link {{ request()->routeIs('admin.contacts.*') ? 'active' : '' }}" href="{{ route('admin.contacts.index') }}">
         <i class="bi bi-envelope"></i> Pesan Masuk
         @if ($unread) <span class="badge bg-danger">{{ $unread }}</span> @endif

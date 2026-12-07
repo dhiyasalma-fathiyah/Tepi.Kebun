@@ -12,13 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Alias route middleware untuk membatasi halaman admin.
+        // Alias route middleware pembatas role: role:admin / role:customer.
         $middleware->alias([
-            'is_admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);
 
-        // Admin yang sudah login diarahkan ke dashboard saat membuka halaman login.
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // User yang sudah login diarahkan ke halaman sesuai role-nya
+        // (admin -> dashboard admin, customer -> akun saya) saat membuka /login atau /daftar.
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->homeUrl() ?? route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

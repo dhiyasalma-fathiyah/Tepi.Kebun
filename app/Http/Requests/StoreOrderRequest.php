@@ -20,7 +20,14 @@ class StoreOrderRequest extends FormRequest
             'address' => ['required', 'string', 'min:10', 'max:500'],
             'city' => ['required', 'string', 'max:100'],
             'postal_code' => ['required', 'digits:5'],
+            'delivery_date' => [
+                'required', 'date',
+                'after_or_equal:'.now()->addDay()->toDateString(),
+                'before_or_equal:'.now()->addDays(60)->toDateString(),
+            ],
             'notes' => ['nullable', 'string', 'max:500'],
+            'payment_proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:3072'],
+            'terms' => ['accepted'],
             'payment_method' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))],
             'items' => ['required', 'array'],
             'items.*' => ['nullable', 'integer', 'min:0', 'max:999'],
@@ -36,6 +43,8 @@ class StoreOrderRequest extends FormRequest
             'address' => 'alamat lengkap',
             'city' => 'kota',
             'postal_code' => 'kode pos',
+            'delivery_date' => 'tanggal pengiriman',
+            'payment_proof' => 'bukti pembayaran',
             'notes' => 'catatan',
             'payment_method' => 'metode pembayaran',
             'items' => 'produk',
@@ -48,6 +57,11 @@ class StoreOrderRequest extends FormRequest
         return [
             'phone.regex' => 'Format nomor telepon tidak valid (contoh: 081234567890).',
             'postal_code.digits' => 'Kode pos harus 5 digit angka.',
+            'delivery_date.after_or_equal' => 'Tanggal pengiriman paling cepat besok.',
+            'delivery_date.before_or_equal' => 'Tanggal pengiriman maksimal 60 hari dari sekarang.',
+            'payment_proof.max' => 'Ukuran bukti pembayaran maksimal 3 MB.',
+            'payment_proof.mimes' => 'Bukti pembayaran harus berformat JPG, PNG, WebP, atau PDF.',
+            'terms.accepted' => 'Anda harus menyetujui syarat pemesanan.',
             'items.required' => 'Pilih minimal satu produk untuk dipesan.',
         ];
     }

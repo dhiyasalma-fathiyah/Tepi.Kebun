@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class OrderSeeder extends Seeder
@@ -18,6 +19,7 @@ class OrderSeeder extends Seeder
         }
 
         $products = Product::all()->keyBy('slug');
+        $customerId = User::where('email', 'customer@tepikebun.test')->value('id');
 
         // [nama, kota, status, hari lalu, [slug => jumlah]]
         $samples = [
@@ -42,6 +44,7 @@ class OrderSeeder extends Seeder
             })->values();
 
             $order = Order::create([
+                'user_id' => $customerId,
                 'customer_name' => $name,
                 'phone' => '08123456'.str_pad((string) (7000 + $i), 4, '0', STR_PAD_LEFT),
                 'email' => null,
@@ -50,6 +53,9 @@ class OrderSeeder extends Seeder
                 'postal_code' => '40'.str_pad((string) (100 + $i), 3, '0', STR_PAD_LEFT),
                 'payment_method' => $i % 2 ? 'cod' : 'transfer',
                 'status' => $status,
+                'delivery_date' => now()->subDays($daysAgo)->addDays(2)->toDateString(),
+                'payment_status' => in_array($status, ['completed', 'shipped'], true) ? 'paid' : 'unpaid',
+                'paid_at' => in_array($status, ['completed', 'shipped'], true) ? now()->subDays($daysAgo) : null,
                 'total_amount' => $items->sum('subtotal'),
             ]);
             $order->items()->createMany($items->all());

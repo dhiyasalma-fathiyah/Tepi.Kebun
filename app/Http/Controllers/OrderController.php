@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
 use App\Models\Product;
-use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
@@ -27,6 +27,9 @@ class OrderController extends Controller
             'grouped' => $grouped,
             'preselected' => (int) $request->query('produk'),
             'paymentMethods' => Order::PAYMENT_METHODS,
+            'user' => $request->user(),
+            'minDate' => now()->addDay()->toDateString(),
+            'maxDate' => now()->addDays(60)->toDateString(),
         ]);
     }
 
@@ -57,7 +60,8 @@ class OrderController extends Controller
             })->values();
 
             $order = Order::create([
-                ...$request->safe()->except('items'),
+                ...$request->safe()->except(['items', 'payment_proof', 'terms']),
+                'user_id' => $request->user()->id,
                 'status' => 'pending',
                 'total_amount' => $lines->sum('subtotal'),
             ]);
@@ -70,27 +74,15 @@ class OrderController extends Controller
             return $order;
         });
 
-        return redirect()->route('orders.show', $order)
+        // Upload bukti transfer (opsional saat memesan) — disimpan di disk private.
+        if ($request->hasFile('payment_proof') && $order->payment_method === 'transfer') {
+            $order->update([
+                'payment_proof' => $request->file('payment_proof')->store('payment-proofs', 'local'),
+                'payment_status' => 'waiting',
+            ]);
+        }
+
+        return redirect()->route('account.orders.show', $order)
             ->with('success', 'Pesanan berhasil dibuat! Simpan kode pesanan Anda.');
-    }
-
-    /**
-     * Konfirmasi / ringkasan pesanan.
-     */
-    public function show(Order $order)
-    {
-        $order->load('items');
-
-        $summary = [
-            'boxes' => $order->items->sum('quantity'),
-            'varieties' => $order->items->count(),
-        ];
-
-        $waLink = WhatsApp::link(
-            "Halo Tepi Kebun, saya {$order->customer_name}. Saya ingin konfirmasi pesanan {$order->order_code} "
-            .'dengan total Rp '.number_format($order->total_amount, 0, ',', '.').'.'
-        );
-
-        return view('orders.show', compact('order', 'summary', 'waLink'));
     }
 }

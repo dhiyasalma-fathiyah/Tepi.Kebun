@@ -30,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.admin', fn ($view) => $view->with([
             'unread' => Contact::where('is_read', false)->count(),
             'pendingOrders' => Order::where('status', 'pending')->count(),
+            'waitingPayments' => Order::where('payment_status', 'waiting')->count(),
         ]));
 
         // Pemakaian di Blade: @rupiah($angka)  =>  Rp 1.250.000

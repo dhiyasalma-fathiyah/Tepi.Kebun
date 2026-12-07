@@ -17,7 +17,9 @@
     </div>
     <div class="foot d-flex gap-2">
         <a href="{{ route('products.show', $product) }}" class="btn tk-btn-outline flex-fill">Detail</a>
-        @if ($product->stock > 0)
+        @if (auth()->user()?->isAdmin())
+            {{-- Admin tidak membuat pesanan --}}
+        @elseif ($product->stock > 0)
             <a href="{{ route('orders.create', ['produk' => $product->id]) }}" class="btn tk-btn-orange flex-fill">Pesan</a>
         @else
             <button class="btn btn-secondary flex-fill" disabled>Habis</button>

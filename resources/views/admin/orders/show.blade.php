@@ -33,6 +33,10 @@
             <div class="fw-bold">{{ $order->customer_name }}</div>
             <div class="small text-muted mb-2">{{ $order->phone }}@if ($order->email) &middot; {{ $order->email }}@endif</div>
             <div>{{ $order->address }}, {{ $order->city }} {{ $order->postal_code }}</div>
+            @if ($order->delivery_date) <div class="mt-1 small"><i class="bi bi-calendar-event"></i> Kirim: <strong>{{ $order->delivery_date->format('d M Y') }}</strong></div> @endif
+            @if ($order->user)
+                <div class="mt-2 small">Akun: <a href="{{ route('admin.customers.show', $order->user) }}">{{ $order->user->name }}</a></div>
+            @endif
             @if ($order->notes) <div class="mt-2 fst-italic text-muted">&ldquo;{{ $order->notes }}&rdquo;</div> @endif
         </div>
     </div>
@@ -61,7 +65,32 @@
 
         <div class="tk-panel">
             <h6>Pembayaran</h6>
-            <div>{{ $order->payment_label }}</div>
+            <div class="fw-semibold">{{ $order->payment_label }}</div>
+            <div class="mb-2"><span class="badge text-bg-{{ $order->payment_status_color }}">{{ $order->payment_status_label }}</span></div>
+
+            @if ($order->payment_proof)
+                @php $isPdf = str_ends_with(strtolower($order->payment_proof), '.pdf'); @endphp
+                <div class="small fw-bold mb-1">Bukti pembayaran</div>
+                @if ($isPdf)
+                    <a href="{{ route('orders.proof', $order) }}" target="_blank" class="btn btn-sm btn-outline-secondary mb-2"><i class="bi bi-file-earmark-pdf"></i> Buka PDF</a>
+                @else
+                    <a href="{{ route('orders.proof', $order) }}" target="_blank"><img src="{{ route('orders.proof', $order) }}" alt="Bukti pembayaran" class="tk-proof mb-2"></a>
+                @endif
+            @endif
+
+            @if ($order->status !== 'cancelled')
+                <form action="{{ route('admin.orders.payment', $order) }}" method="POST" class="d-grid gap-2 mb-2">
+                    @csrf @method('PUT')
+                    @if ($order->payment_status !== 'paid')
+                        <button name="action" value="paid" class="btn btn-success btn-sm"><i class="bi bi-check-circle"></i> Tandai Lunas</button>
+                    @else
+                        <button name="action" value="unpaid" class="btn btn-outline-secondary btn-sm">Batalkan Status Lunas</button>
+                    @endif
+                    @if ($order->payment_proof && $order->payment_status === 'waiting')
+                        <button name="action" value="reject" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Tolak Bukti</button>
+                    @endif
+                </form>
+            @endif
             <div class="small text-muted">Dibuat {{ $order->created_at->format('d M Y H:i') }}</div>
             <hr>
             <form action="{{ route('admin.orders.destroy', $order) }}" method="POST" onsubmit="return confirm('Pindahkan pesanan ke daftar terhapus?')">
